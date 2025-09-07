@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waqas Timetable (Sep 2025 - Jan 2026)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px;
+      background: linear-gradient(120deg, #2c3e50, #4a6491);
+      color: white;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .period {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    .current-time {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 50px;
+      background: #2c3e50;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    button:hover {
+      background: #4a6491;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .timetable-container {
+      overflow-x: auto;
+      padding: 0 20px 20px 20px;
+      position: relative;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 900px;
+      margin: 0 auto;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 15px 12px;
+      text-align: center;
+      border: 1px solid #e0e0e0;
+    }
+
+    th {
+      background: #2c3e50;
+      color: white;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    .current-slot {
+      box-shadow: 0 0 0 2px #4a6491;
+      position: relative;
+    }
+
+    .current-slot::after {
+      content: "NOW";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: #4a6491;
+      color: white;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 10px;
+    }
+
+    /* Color coding */
+    .class { background: #cfe9ff; }
+    .lunch { background: #fff8b3; }
+    .gym { background: #c6f7c6; }
+    .rest { background: #f0f0f0; }
+    .hsk { background: #ffc6c6; }
+    .assignments { background: #e0c6ff; }
+    .coding { background: #c6ffff; }
+    .meditation { background: #ffe0b3; }
+    .personal { background: #ffe8d6; }
+    .wife { background: #ffc6f0; }
+    .cleaning { background: #e5ffc6; }
+    .msgs { background: #ffeab3; }
+    .breakfast { background: #ffffcc; }
+    .namaz { background: #d1ffd6; font-weight: bold; }
+
+    /* Task completion */
+    .task-completed {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    .complete-btn {
+      background: transparent;
+      border: none;
+      color: #28a745;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 5px;
+    }
+
+    /* Health warnings */
+    .warnings {
+      margin: 25px 20px;
+      padding: 25px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      border-left: 5px solid #ff6b6b;
+    }
+
+    .warnings h2 {
+      color: #ff6b6b;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .warnings ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .warnings li {
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff5f5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .color-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+    }
+
+    .progress-container {
+      margin: 20px;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4a6491, #2c3e50);
+      border-radius: 5px;
+      width: 65%;
+      transition: width 0.5s ease;
+    }
+
+    .notes-section {
+      margin: 20px;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .note-card {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #4a6491;
+    }
+
+    .notification-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #4a6491;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .notification-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .export-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .export-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .export-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .export-options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .export-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .export-option:hover {
+      background: #f8f9fa;
+      border-color: #4a6491;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .current-time {
+        position: static;
+        margin-top: 10px;
+        display: inline-block;
+      }
+      
+      button {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+      
+      th, td {
+        padding: 10px 8px;
+        font-size: 14px;
+      }
+      
+      .warnings ul {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.7rem;
+      }
+      
+      .period {
+        font-size: 1rem;
+      }
+      
+      th, td {
+        padding: 8px 5px;
+        font-size: 12px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Waqas Timetable</h1>
+      <p class="period">September 2025 - January 2026</p>
+      <div class="current-time" id="currentTime">Loading time...</div>
+    </header>
+
+    <div class="controls">
+      <button onclick="toggleColor()">
+        <i class="fas fa-palette"></i> Toggle Color Mode
+      </button>
+      <button onclick="window.print()">
+        <i class="fas fa-print"></i> Print Schedule
+      </button>
+      <button onclick="highlightCurrentTime()">
+        <i class="fas fa-clock"></i> Highlight Current Time
+      </button>
+      <button onclick="resetHighlights()">
+        <i class="fas fa-times"></i> Reset Highlights
+      </button>
+      <button onclick="showExportModal()">
+        <i class="fas fa-download"></i> Export
+      </button>
+      <button onclick="enableNotifications()">
+        <i class="fas fa-bell"></i> Enable Notifications
+      </button>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="color-box" style="background: #cfe9ff"></div> Class</div>
+      <div class="legend-item"><div class="color-box" style="background: #fff8b3"></div> Meal</div>
+      <div class="legend-item"><div class="color-box" style="background: #c6f7c6"></div> Gym</div>
+      <div class="legend-item"><div class="color-box" style="background: #d1ffd6"></div> Prayer</div>
+      <div class="legend-item"><div class="color-box" style="background: #ffc6c6"></div> HSK Chinese</div>
+      <div class="legend-item"><div class="color-box" style="background: #e0c6ff"></div> Assignments</div>
+      <div class="legend-item"><div class="color-box" style="background: #c6ffff"></div> Coding</div>
+    </div>
+
+    <div class="timetable-container">
+      <table id="schedule">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+            <th>Sunday</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>4:30 – 4:40 AM</td>
+            <td class="namaz" colspan="7">Fajr Prayer</td>
+          </tr>
+          <tr>
+            <td>9:00 – 9:05 AM</td>
+            <td class="msgs"><span class="task-text">Morning msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Morning msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Morning msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Morning msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Morning msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td rowspan="16">It's my day<br>I can do<br>whatever I want</td>
+            <td rowspan="16">It's my day<br>I can do<br>whatever I want</td>
+          </tr>
+          <tr>
+            <td>9:05 – 9:30 AM</td>
+            <td class="breakfast"><span class="task-text">Freshen + breakfast</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="breakfast"><span class="task-text">Freshen + breakfast</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="breakfast"><span class="task-text">Freshen + breakfast</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="breakfast"><span class="task-text">Freshen + breakfast</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="breakfast"><span class="task-text">Freshen + breakfast</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>10:10 – 11:50 AM</td>
+            <td class="class"><span class="task-text">Intro to Embedded Systems<br>North 4 - 301</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="gym"><span class="task-text">Gym</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td><span class="task-text">Free / Study</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="gym"><span class="task-text">Gym</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="class"><span class="task-text">Mobile Programming<br>North 2 - 203</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>12:15 – 12:30 PM</td>
+            <td class="namaz"><span class="task-text">Dhuhr Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="namaz"><span class="task-text">Dhuhr Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="namaz"><span class="task-text">Dhuhr Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="namaz"><span class="task-text">Dhuhr Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="namaz"><span class="task-text">Friday Prayer<br>(12:30 – 1:30 PM)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>12:30 – 2:00 PM</td>
+            <td class="lunch"><span class="task-text">Lunch</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Lunch</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Lunch</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Lunch</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Lunch</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>2:30 – 4:00 PM</td>
+            <td class="gym"><span class="task-text">Gym</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="class"><span class="task-text">Software Requirements Eng.<br>Wk1-4 N4-302 / Wk6-17 S2-203</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="gym"><span class="task-text">Gym</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="class"><span class="task-text">Software Requirements Eng.<br>North 3 - 112</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="gym"><span class="task-text">Gym</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>4:10 – 4:20 PM</td>
+            <td class="namaz" colspan="5"><span class="task-text">Asr Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>4:20 – 5:15 PM</td>
+            <td class="rest"><span class="task-text">Rest</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="rest"><span class="task-text">Rest</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="rest"><span class="task-text">Rest</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="rest"><span class="task-text">Rest</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="rest"><span class="task-text">Rest</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>5:15 – 5:30 PM</td>
+            <td class="msgs"><span class="task-text">Msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="msgs"><span class="task-text">Msgs (wife)</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>5:30 – 6:00 PM</td>
+            <td class="cleaning"><span class="task-text">Cleaning House</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="cleaning"><span class="task-text">Cleaning House</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="cleaning"><span class="task-text">Cleaning House</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="cleaning"><span class="task-text">Cleaning House</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="cleaning"><span class="task-text">Cleaning House</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>6:30 – 6:40 PM</td>
+            <td class="namaz" colspan="5"><span class="task-text">Maghrib Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>6:40 – 8:00 PM</td>
+            <td class="hsk"><span class="task-text">HSK Chinese</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="hsk"><span class="task-text">HSK Chinese</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="hsk"><span class="task-text">HSK Chinese</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="hsk"><span class="task-text">HSK Chinese</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="hsk"><span class="task-text">HSK Chinese</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>7:30 – 7:40 PM</td>
+            <td class="namaz" colspan="5"><span class="task-text">Isha Prayer</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>8:00 – 8:30 PM</td>
+            <td class="lunch"><span class="task-text">Dinner</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Dinner</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Dinner</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Dinner</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="lunch"><span class="task-text">Dinner</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>8:30 – 9:30 PM</td>
+            <td class="assignments"><span class="task-text">Homework / Assignments</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="assignments"><span class="task-text">Homework / Assignments</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="assignments"><span class="task-text">Homework / Assignments</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="assignments"><span class="task-text">Homework / Assignments</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="assignments"><span class="task-text">Homework / Assignments</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>9:30 – 11:00 PM</td>
+            <td class="coding"><span class="task-text">Coding practice</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="coding"><span class="task-text">Coding practice</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="coding"><span class="task-text">Coding practice</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="coding"><span class="task-text">Coding practice</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="coding"><span class="task-text">Coding practice</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>11:00 – 11:15 PM</td>
+            <td class="meditation"><span class="task-text">Meditation</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="meditation"><span class="task-text">Meditation</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="meditation"><span class="task-text">Meditation</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="meditation"><span class="task-text">Meditation</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="meditation"><span class="task-text">Meditation</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>11:15 – 11:30 PM</td>
+            <td class="personal"><span class="task-text">Personal care</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="personal"><span class="task-text">Personal care</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="personal"><span class="task-text">Personal care</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="personal"><span class="task-text">Personal care</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="personal"><span class="task-text">Personal care</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+          <tr>
+            <td>11:30 – 1:00 AM</td>
+            <td class="wife"><span class="task-text">Wife time</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="wife"><span class="task-text">Wife time</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="wife"><span class="task-text">Wife time</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="wife"><span class="task-text">Wife time</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+            <td class="wife"><span class="task-text">Wife time</span> <button class="complete-btn" onclick="toggleTaskCompletion(this)"><i class="far fa-square"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="progress-container">
+      <h3><i class="fas fa-tasks"></i> Weekly Progress</h3>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p id="progressText">0% of week completed</p>
+    </div>
+
+    <div class="warnings">
+      <h2><i class="fas fa-exclamation-triangle"></i> Health Reminders</h2>
+      <ul>
+        <li><i class="fas fa-ban"></i> No sugar</li>
+        <li><i class="fas fa-tint-slash"></i> Light salt</li>
+        <li><i class="fas fa-tint"></i> Drink 3L water daily</li>
+        <li><i class="fas fa-glass-whiskey"></i> No cool drinks</li>
+        <li><i class="fas fa-cookie"></i> No sweets</li>
+      </ul>
+    </div>
+
+    <div class="notes-section">
+      <h3><i class="fas fa-sticky-note"></i> Weekly Notes</h3>
+      <div class="notes-grid">
+        <div class="note-card">
+          <strong>Monday Goals:</strong> Complete Embedded Systems assignment
+        </div>
+        <div class="note-card">
+          <strong>Tuesday Focus:</strong> Gym + Requirements Engineering study
+        </div>
+        <div class="note-card">
+          <strong>Wednesday Target:</strong> HSK vocabulary review
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notification-toast" id="notificationToast">
+    <i class="fas fa-bell"></i>
+    <span id="notificationMessage">Notification message</span>
+  </div>
+
+  <div class="export-modal" id="exportModal">
+    <div class="export-content">
+      <h2><i class="fas fa-download"></i> Export Timetable</h2>
+      <div class="export-options">
+        <div class="export-option" onclick="exportAsPDF()">
+          <i class="fas fa-file-pdf"></i>
+          <div>
+            <strong>Export as PDF</strong>
+            <p>Best for printing and sharing</p>
+          </div>
+        </div>
+        <div class="export-option" onclick="exportAsImage()">
+          <i class="fas fa-image"></i>
+          <div>
+            <strong>Export as Image</strong>
+            <p>Save as PNG image</p>
+          </div>
+        </div>
+        <div class="export-option" onclick="exportToCalendar()">
+          <i class="fas fa-calendar"></i>
+          <div>
+            <strong>Add to Calendar</strong>
+            <p>Export as ICS file for calendar apps</p>
+          </div>
+        </div>
+      </div>
+      <button onclick="hideExportModal()" style="width: 100%; margin-top: 20px;">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // Add color class by default
+    document.getElementById("schedule").classList.add("color");
+    
+    // Update current time
+    function updateCurrentTime() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      document.getElementById('currentTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+    
+    // Update time immediately and then every minute
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 60000);
+    
+    // Highlight current time slot
+    function highlightCurrentTime() {
+      resetHighlights();
+      
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      const currentTime = currentHour + currentMinute/60;
+      
+      const rows = document.querySelectorAll('#schedule tbody tr');
+      
+      rows.forEach(row => {
+        const timeCell = row.cells[0];
+        if (timeCell.textContent.includes('–')) {
+          const [startTime, endTime] = timeCell.textContent.split('–').map(s => s.trim());
+          
+          // Convert to 24-hour format for comparison
+          const [startHour, startMinute] = parseTime(startTime);
+          const [endHour, endMinute] = parseTime(endTime);
+          
+          const startValue = startHour + startMinute/60;
+          const endValue = endHour + endMinute/60;
+          
+          if (currentTime >= startValue && currentTime <= endValue) {
+            // Highlight all cells in this row
+            for (let i = 0; i < row.cells.length; i++) {
+              row.cells[i].classList.add('current-slot');
+            }
+          }
+        }
+      });
+    }
+    
+    function parseTime(timeStr) {
+      const [time, modifier] = timeStr.split(' ');
+      let [hours, minutes] = time.split(':').map(Number);
+      
+      if (modifier === 'PM' && hours !== 12) hours += 12;
+      if (modifier === 'AM' && hours === 12) hours = 0;
+      
+      return [hours, minutes || 0];
+    }
+    
+    function resetHighlights() {
+      const cells = document.querySelectorAll('#schedule td, #schedule th');
+      cells.forEach(cell => {
+        cell.classList.remove('current-slot');
+      });
+    }
+    
+    // Task completion functionality
+    function toggleTaskCompletion(button) {
+      const taskText = button.previousElementSibling;
+      taskText.classList.toggle('task-completed');
+      
+      if (taskText.classList.contains('task-completed')) {
+        button.innerHTML = '<i class="fas fa-check-square"></i>';
+        showNotification('Task marked as completed!');
+      } else {
+        button.innerHTML = '<i class="far fa-square"></i>';
+      }
+      
+      updateProgress();
+    }
+    
+    // Update progress bar
+    function updateProgress() {
+      const totalTasks = document.querySelectorAll('.task-text').length;
+      const completedTasks = document.querySelectorAll('.task-completed').length;
+      const progressPercentage = Math.round((completedTasks / totalTasks) * 100);
+      
+      document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+      document.getElementById('progressText').textContent = `${progressPercentage}% of tasks completed`;
+    }
+    
+    // Notification system
+    function showNotification(message) {
+      const toast = document.getElementById('notificationToast');
+      document.getElementById('notificationMessage').textContent = message;
+      
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Export functionality
+    function showExportModal() {
+      document.getElementById('exportModal').classList.add('show');
+    }
+    
+    function hideExportModal() {
+      document.getElementById('exportModal').classList.remove('show');
+    }
+    
+    function exportAsPDF() {
+      hideExportModal();
+      showNotification('Preparing PDF download...');
+      // In a real implementation, this would use a library like jsPDF
+    }
+    
+    function exportAsImage() {
+      hideExportModal();
+      showNotification('Preparing image download...');
+      // In a real implementation, this would use a library like html2canvas
+    }
+    
+    function exportToCalendar() {
+      hideExportModal();
+      showNotification('Preparing calendar file...');
+      // In a real implementation, this would generate an ICS file
+    }
+    
+    // Notifications permission
+    function enableNotifications() {
+      if (!("Notification" in window)) {
+        showNotification("This browser doesn't support notifications");
+        return;
+      }
+      
+      if (Notification.permission === "granted") {
+        showNotification("Notifications already enabled");
+        scheduleNotifications();
+      } else if (Notification.permission !== "denied") {
+        Notification.requestPermission().then(permission => {
+          if (permission === "granted") {
+            showNotification("Notifications enabled");
+            scheduleNotifications();
+          }
+        });
+      }
+    }
+    
+    function scheduleNotifications() {
+      // In a real implementation, this would schedule browser notifications
+      showNotification("Activity reminders enabled");
+    }
+    
+    // Initialize progress on load
+    updateProgress();
+  </script>
+</body>
+</html>
